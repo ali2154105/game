@@ -1,0 +1,23 @@
+{
+  "name": "lawful-analytics-form-capture",
+  "version": "1.0.0",
+  "description": "Legal and safe website analytics and form capture for authorized websites.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "generate": "node generate.js"
+  },
+  "keywords": [
+    "analytics",
+    "express",
+    "sqlite",
+    "lawful"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "sqlite3": "^5.1.7"
+  }
+}
