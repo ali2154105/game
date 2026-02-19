@@ -1,210 +1,123 @@
-# Legal & Safe Website Analytics + Form Capture (Node.js + Express + SQLite)
+# Lawful Analytics Desktop (Electron + Express + SQLite)
 
-> **For lawful use only. Do not use for impersonation or phishing.**
+> **For lawful use only.** Do not use this project for phishing, impersonation, cloning websites, password capture, or bypassing security mechanisms.
 
-This project provides a small analytics server for your own website (or a website you have explicit permission to instrument).
-It tracks page visits and form submissions, then exposes protected admin routes with filterable tables.
+This project is a complete Windows desktop app that bundles:
+
+1. A local analytics backend (`Express + SQLite`) for `POST /track` and `POST /submit`
+2. A desktop GUI dashboard (`Electron`) for viewing visits/submissions and managing snippets/settings
 
 ## Features
 
-- `POST /track` to log page visits.
-- `POST /submit` to log JSON form submissions.
-- SQLite database with automatic table creation.
-- Protected admin dashboard:
-  - `GET /admin`
-  - `GET /admin/visits`
-  - `GET /admin/submissions`
-- Basic Auth using credentials from `.env`.
-- Date and query filters (24h / 7d / 30d, path, IP).
-- Optional layout inspiration generator (`generate.js`) that creates original content only.
+- Desktop app starts local backend automatically
+- Start/Stop backend from GUI, with status + active port
+- SQLite database in app data folder (not in installation directory)
+- Endpoints:
+  - `POST /track`
+  - `POST /submit`
+  - `GET /api/visits?range=24h|7d|30d&path=&ip=`
+  - `GET /api/submissions?range=24h|7d|30d&path=&ip=`
+- Input validation + basic rate limiting
+- Filters in GUI: range, path, IP
+- Copy-to-clipboard snippets for tracking and form submission
+- Configurable **Public API Base URL** (`http://localhost:PORT` or `https://mydomain.com`)
 
-## Project Structure
+## Project structure
 
-- `server.js`
-- `db.js`
-- `generate.js`
-- `public/admin.html`
-- `public/admin.js`
-- `public/styles.css`
-- `package.json`
-- `.env.example`
-- `README.md`
-- `windows-run.cmd`
+- `main.js` – Electron main process and IPC
+- `preload.js` – secure renderer bridge
+- `desktop/index.html` – desktop dashboard UI
+- `desktop/renderer.js` – dashboard logic
+- `desktop/styles.css` – dashboard styles
+- `backend.js` – Express service (start/stop/getStatus)
+- `db.js` – SQLite factory + table creation
+- `server.js` – optional backend-only launch
+- `generate.js` – inspiration-only layout generator
+- `.env.example` – environment sample
 
-## Build a Windows `.exe`
-
-If you want an executable on Windows, build one with `pkg`:
-
-```bash
-npm install
-npm run build:exe
-```
-
-Output:
-
-- `dist/analytics-server.exe`
-
-Run it on Windows:
-
-```bash
-.\dist\analytics-server.exe
-```
-
-> Note: keep `.env` next to the `.exe` so admin credentials and port settings are loaded.
-
-## Privacy Notice (Generic)
-
-We collect limited technical data (such as page paths, referrer, browser user agent, IP address,
-and a pseudonymous session identifier) to understand site usage and improve service quality.
-Form submissions are stored only when users send them.
-Data should be retained only as long as needed, protected appropriately, and processed according to applicable law.
-
-## Setup (Windows-friendly)
-
-1. Open terminal in project folder.
-2. Copy `.env.example` to `.env` and set secure credentials.
-3. Install dependencies:
+## Install & run (Windows)
 
 ```bash
 npm install
+npm run dev
 ```
 
-4. Start server (Node runtime):
+## Build Windows installer (.exe)
 
 ```bash
-npm start
+npm install
+npm run dist
 ```
 
-Or run via Windows helper script:
+Expected output:
+- `dist/Lawful Analytics Desktop-Setup-2.0.0.exe`
 
-```bat
-windows-run.cmd
+This is the single installer EXE (NSIS target via electron-builder).
+
+## API payloads
+
+### POST /track
+
+```json
+{
+  "path": "/pricing",
+  "referrer": "https://example.com/",
+  "sessionId": "uuid"
+}
 ```
 
-Server runs on `http://localhost:3000` by default.
+### POST /submit
 
-## API
-
-### `POST /track`
-
-Request JSON fields:
-
-- `path` (`location.pathname`)
-- `referrer` (`document.referrer`)
-- `sessionId` (UUID in browser localStorage)
-
-Server stores:
-
-- timestamp (server time)
-- path
-- referrer
-- userAgent
-- ipAddress
-- sessionId
-
-### `POST /submit`
-
-Request JSON fields:
-
-- `path`
-- `sessionId`
-- `data` (object of submitted form fields)
-
-Server stores:
-
-- timestamp
-- path
-- data_json (stringified object)
-- userAgent
-- ipAddress
-- sessionId
-
-## Frontend Snippets
-
-### 1) Page visit tracking snippet (`/track`)
-
-```html
-<script>
-  (function () {
-    const key = 'analytics_session_id';
-    let sid = localStorage.getItem(key);
-    if (!sid) {
-      sid = crypto.randomUUID();
-      localStorage.setItem(key, sid);
-    }
-
-    fetch('/track', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        path: location.pathname,
-        referrer: document.referrer || '',
-        sessionId: sid
-      })
-    });
-  })();
-</script>
-```
-
-### 2) Form submission snippet (`/submit`)
-
-```html
-<form id="contactForm">
-  <input name="name" required />
-  <input name="email" type="email" required />
-  <button type="submit">Send</button>
-</form>
-
-<script>
-  const form = document.getElementById('contactForm');
-  const key = 'analytics_session_id';
-
-  function getSessionId() {
-    let sid = localStorage.getItem(key);
-    if (!sid) {
-      sid = crypto.randomUUID();
-      localStorage.setItem(key, sid);
-    }
-    return sid;
+```json
+{
+  "path": "/contact",
+  "sessionId": "uuid",
+  "data": {
+    "email": "person@example.com",
+    "message": "hello"
   }
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const fields = Object.fromEntries(new FormData(form).entries());
-
-    await fetch('/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        path: location.pathname,
-        sessionId: getSessionId(),
-        data: fields
-      })
-    });
-
-    form.reset();
-  });
-</script>
+}
 ```
 
-## Generator (Inspiration Only)
+## Snippets
 
-Generate an original landing page inspired by section structure only:
+Use the app buttons:
+- **Copy Tracking Snippet**
+- **Copy Form Snippet**
+
+Both snippets use your configured API base URL and send JSON only.
+
+## Exposing backend for web use
+
+- **Option A (recommended): Deploy backend to VPS/cloud**
+  - Run backend on a hosted Linux/Windows server
+  - Put it behind HTTPS (Nginx/Caddy/Load Balancer)
+  - Set app Public API Base URL to `https://mydomain.com`
+
+- **Option B (testing): Tunnel**
+  - Use `ngrok` or `cloudflared` to temporarily expose local backend
+  - Set app Public API Base URL to tunnel URL
+
+- **Option C (advanced): Port forwarding**
+  - Configure router/firewall/NAT forwarding
+  - Use TLS reverse proxy and restrict traffic
+  - Only for experienced administrators
+
+## Privacy notice text (example)
+
+> We collect limited analytics and form-submission metadata (page path, timestamp, referrer, user agent, IP address, and submitted fields) to operate and improve this website. We process this data lawfully and only for authorized properties. Contact us to request access or deletion where applicable.
+
+## .env example
+
+Copy `.env.example` to `.env` when running backend directly (`npm run backend`).
+
+## Inspiration-only page generator
 
 ```bash
 node generate.js --ref "https://example.com" --out "./similar"
 ```
 
-Output files:
-
-- `similar/index.html`
-- `similar/styles.css`
-- `similar/app.js`
-
-### Generator safety constraints
-
-- Does **not** clone HTML/CSS/JS/assets verbatim.
-- Does **not** download or reuse images, logos, fonts, or text.
-- Produces placeholder content and generic layout.
-- Includes warning text:
-  - "For inspiration and lawful use only. Do not impersonate other sites."
+Rules enforced in output warning:
+- Inspiration only, no cloning
+- No copied assets/logos/text
+- No impersonation
