@@ -29,6 +29,28 @@ It tracks page visits and form submissions, then exposes protected admin routes 
 - `package.json`
 - `.env.example`
 - `README.md`
+- `windows-run.cmd`
+
+## Build a Windows `.exe`
+
+If you want an executable on Windows, build one with `pkg`:
+
+```bash
+npm install
+npm run build:exe
+```
+
+Output:
+
+- `dist/analytics-server.exe`
+
+Run it on Windows:
+
+```bash
+.\dist\analytics-server.exe
+```
+
+> Note: keep `.env` next to the `.exe` so admin credentials and port settings are loaded.
 
 ## Privacy Notice (Generic)
 
@@ -47,10 +69,16 @@ Data should be retained only as long as needed, protected appropriately, and pro
 npm install
 ```
 
-4. Start server:
+4. Start server (Node runtime):
 
 ```bash
 npm start
+```
+
+Or run via Windows helper script:
+
+```bat
+windows-run.cmd
 ```
 
 Server runs on `http://localhost:3000` by default.
