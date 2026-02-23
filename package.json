@@ -1,0 +1,68 @@
+{
+  "name": "lawful-analytics-desktop",
+  "version": "2.0.0",
+  "description": "Lawful website analytics + form capture desktop app (Electron + Express + SQLite).",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "backend": "node server.js",
+    "generate": "node generate.js",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "keywords": [
+    "analytics",
+    "electron",
+    "express",
+    "sqlite",
+    "lawful"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.5.0",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.example.lawfulanalyticsdesktop",
+    "productName": "Lawful Analytics Desktop",
+    "files": [
+      "main.js",
+      "preload.js",
+      "backend.js",
+      "db.js",
+      "server.js",
+      "generate.js",
+      "desktop/**/*",
+      "public/**/*",
+      ".env.example",
+      "README.md",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    }
+  }
+}

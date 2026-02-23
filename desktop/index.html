@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lawful Analytics Desktop</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Lawful Analytics Desktop</h1>
+      <p>For lawful use only. Do not use for impersonation or phishing.</p>
+    </header>
+
+    <section class="card controls">
+      <div class="row">
+        <button id="startBtn">Start Server</button>
+        <button id="stopBtn">Stop Server</button>
+        <span id="statusPill">Status: Unknown</span>
+      </div>
+      <div class="row">
+        <label>Port <input type="number" id="portInput" min="1" max="65535" value="3010" /></label>
+        <label>Public API Base URL
+          <input type="url" id="baseUrlInput" placeholder="https://mydomain.com" />
+        </label>
+        <button id="saveSettingsBtn">Save Settings</button>
+      </div>
+      <div class="row">
+        <button id="copyTrackBtn">Copy Tracking Snippet</button>
+        <button id="copySubmitBtn">Copy Form Snippet</button>
+      </div>
+      <p class="hint">Privacy notice: Tell users what data you collect, why you collect it, and how to request deletion.</p>
+    </section>
+
+    <section class="card filters">
+      <h2>Filters</h2>
+      <div class="row">
+        <label>Range
+          <select id="rangeInput">
+            <option value="24h">24h</option>
+            <option value="7d">7d</option>
+            <option value="30d">30d</option>
+          </select>
+        </label>
+        <label>Path <input id="pathInput" type="text" placeholder="/pricing" /></label>
+        <label>IP <input id="ipInput" type="text" placeholder="203.0.113" /></label>
+        <button id="applyFiltersBtn">Apply</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Visits</h2>
+      <div class="table-wrap"><table id="visitsTable"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Submissions</h2>
+      <div class="table-wrap"><table id="submissionsTable"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Deployment Guidance</h2>
+      <ul>
+        <li><b>Recommended:</b> Deploy backend to VPS/cloud and use HTTPS domain.</li>
+        <li><b>Testing:</b> Use ngrok or cloudflared tunnel.</li>
+        <li><b>Advanced:</b> Port forwarding with firewall + TLS hardening.</li>
+      </ul>
+    </section>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>
